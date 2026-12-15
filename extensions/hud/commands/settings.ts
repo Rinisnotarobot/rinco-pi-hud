@@ -139,7 +139,7 @@ const footerSegmentSettingLabels: Record<FooterSegmentSettingId, string> = {
 	outputTokens: "Output tokens",
 	cacheDetails: "Cache details",
 	cost: "Session cost",
-	codexUsage: "Codex subscription",
+	codexUsage: "Model quota & credits",
 	time: "Current time",
 };
 
@@ -170,7 +170,8 @@ const footerSegmentSettingDescriptions: Record<FooterSegmentSettingId, string> =
 	thinking: "Show the selected thinking level on the session row for reasoning-capable models.",
 	turnCount: "Show the current turn index on the session row.",
 	cacheDetails: "Show cumulative cache read/write token totals on the usage row.",
-	codexUsage: "Show OpenAI Codex subscription rate limits on the usage row when available.",
+	codexUsage:
+		"Show Codex subscription rate limits, provider balances, or GitHub Copilot AI credits on the usage row when available.",
 	configCounts: "Show instruction-file and installed Pi package counts on the project row.",
 	skills: "Show active/available Pi skill counts on the activity row.",
 	mcp: "Show MCP servers with exposed runtime tools reported by Pi.",

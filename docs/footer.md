@@ -114,7 +114,7 @@ Entries you explicitly set under `colors` override the selected defaults. Semant
 | `outputTokens` | on | Usage | Cumulative output tokens |
 | `cacheDetails` | on | Usage | Cache read/write tokens and latest hit rate |
 | `cost` | on | Usage | Cumulative session cost |
-| `codexUsage` | on | Usage | Codex weekly quota remaining |
+| `codexUsage` | on | Usage | Model quota: Codex limits, provider balances, or GitHub Copilot AI credits |
 | `time` | off | Session | Current time `HH:MM`, after session duration |
 
 ## Template syntax
@@ -176,7 +176,7 @@ the separator already owns spacing. Templates without it retain their previous b
 | `$cache_read` | Cumulative cache read tokens |
 | `$cache_write` | Cumulative cache write tokens |
 | `$cache_hit` | Latest cache hit rate |
-| `$codex_usage` | Codex subscription summary |
+| `$codex_usage` | Model quota summary (Codex limits, provider balance, or GitHub Copilot AI credits) |
 | `$instruction_files` | `AGENTS.md` + `CLAUDE.md` total |
 | `$agents_files` | `AGENTS.md` count |
 | `$claude_files` | `CLAUDE.md` count |
@@ -318,5 +318,6 @@ The status line automatically switches quota display based on model provider:
 - **openai-codex**: Uses Pi Model Registry's Codex Auth to query ChatGPT usage endpoint; falls back to `codex app-server --listen stdio://`. Shows the remaining 5h window with its reset time plus the weekly limit percentage, e.g. `codex 60% 5h (14:30) 75% wk` (the reset stamp becomes `14:30 12 Feb` when the window rolls over on a later day).
 - **token-switch**: Uses `TOKEN_SWITCH_API_KEY` environment variable to query billing subscription and usage. Shows available balance, e.g. `token-switch $750.00`.
 - **deepseek**: Uses the credential Pi holds for the DeepSeek provider (the one `/login` stores for `deepseek`, or `DEEPSEEK_API_KEY`) to query `https://api.deepseek.com/user/balance`. Shows the total balance, preferring CNY when the account reports several currencies, e.g. `deepseek ¥110.00`. A balance query without a usable key reads as `balance error` in the footer.
+- **github-copilot**: Uses the GitHub account token stored with Pi's GitHub Copilot login to query `https://api.github.com/copilot_internal/user`, or `https://api.<enterprise-host>/copilot_internal/user` for GitHub Enterprise credentials. Shows the AI credits used this billing cycle: unlimited seats read as `github 200.4k credits`, and accounts with an allowance read as used/entitlement, e.g. `github 401/1900 credits`. A missing credential or failed query reads as `credits error` in the footer.
 
 All queries use a 15-second timeout, a 5-minute cache, and auto-refresh. Switching models via `/model` forces a refresh, and `/usage-refresh` refreshes whichever probe currently owns the row.

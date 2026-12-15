@@ -1,7 +1,8 @@
-import type {
-	ExtensionAPI,
-	ExtensionCommandContext,
-	ExtensionContext,
+import {
+	readStoredCredential,
+	type ExtensionAPI,
+	type ExtensionCommandContext,
+	type ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
 import { formatCodexUsageStatusline, formatQueryErrors, showReport } from "./format.ts";
 import { isOpenAICodexModel, isStaleExtensionContextError, queryUsage } from "./query.ts";
@@ -12,6 +13,14 @@ import {
 	queryDeepSeekBalance,
 	type DeepSeekBalance,
 } from "../deepseek-balance.ts";
+import {
+	formatGitHubCopilotCredits,
+	GITHUB_COPILOT_PROVIDER_ID,
+	isGitHubCopilotModel,
+	queryGitHubCopilotCredits,
+	resolveGitHubCopilotAuth,
+	type GitHubCopilotCredits,
+} from "../github-copilot-credits.ts";
 import {
 	formatTokenSwitchBalance,
 	isTokenSwitchModel,
@@ -35,9 +44,9 @@ interface CommandArgumentCompletion {
 	description?: string;
 }
 
-/** Providers whose statusline is an account balance rather than a rate-limit window. */
+/** Providers whose statusline is an account balance or credit total rather than a rate-limit window. */
 function isBalanceProviderModel(model: Pick<CodexUsageModel, "provider"> | undefined): boolean {
-	return isTokenSwitchModel(model) || isDeepSeekModel(model);
+	return isTokenSwitchModel(model) || isDeepSeekModel(model) || isGitHubCopilotModel(model);
 }
 
 /** Provider-specific hooks driving the shared usage-statusline refresh pipeline. */
@@ -65,13 +74,21 @@ const COMMAND_COMPLETIONS: readonly CommandArgumentCompletion[] = [
 	{ value: "--timeout ", label: "--timeout", description: "Set query timeout in seconds" },
 ];
 
+export type UsageRegistrationOptions = {
+	readGitHubCopilotCredential?: () => unknown;
+};
+
 export default function registerCodexUsage(
 	pi: ExtensionAPI,
 	onHudStatusChange: (ctx: ExtensionContext, value: string | undefined) => void,
+	options: UsageRegistrationOptions = {},
 ) {
+	const readGitHubCopilotCredential =
+		options.readGitHubCopilotCredential ?? (() => readStoredCredential(GITHUB_COPILOT_PROVIDER_ID));
 	let cache: CachedReport | undefined;
 	let tokenSwitchCache: { createdAt: number; balance: number } | undefined;
 	let deepSeekCache: { createdAt: number; balance: DeepSeekBalance } | undefined;
+	let githubCopilotCache: { createdAt: number; credits: GitHubCopilotCredits } | undefined;
 	let statuslineClearTimer: ReturnType<typeof setTimeout> | undefined;
 	let statuslineRefreshTimer: ReturnType<typeof setTimeout> | undefined;
 	let statuslineRequestId = 0;
@@ -113,6 +130,29 @@ export default function registerCodexUsage(
 		activeQueries.add(controller);
 		try {
 			return await queryDeepSeekBalance({ apiKey, timeoutMs, signal: controller.signal });
+		} finally {
+			activeQueries.delete(controller);
+		}
+	};
+
+	// GitHub Copilot AI-credit usage is read with the GitHub account token Pi
+	// stores alongside the provider's OAuth credential.
+	const runGitHubCopilotQuery = async (timeoutMs: number) => {
+		const auth = resolveGitHubCopilotAuth(readGitHubCopilotCredential());
+		if (!auth) {
+			throw new Error(
+				"No GitHub Copilot account credential is available. Use a GitHub Copilot model or run /login for GitHub Copilot.",
+			);
+		}
+		const controller = new AbortController();
+		activeQueries.add(controller);
+		try {
+			return await queryGitHubCopilotCredits({
+				token: auth.token,
+				enterpriseUrl: auth.enterpriseUrl,
+				timeoutMs,
+				signal: controller.signal,
+			});
 		} finally {
 			activeQueries.delete(controller);
 		}
@@ -295,6 +335,23 @@ export default function registerCodexUsage(
 			return;
 		}
 
+		if (isGitHubCopilotModel(selectedModel)) {
+			await refreshUsageStatusline<GitHubCopilotCredits>(ctx, force, {
+				readCache: () =>
+					githubCopilotCache
+						? { createdAt: githubCopilotCache.createdAt, value: githubCopilotCache.credits }
+						: undefined,
+				writeCache: (credits) => {
+					githubCopilotCache = { createdAt: Date.now(), credits };
+				},
+				query: () => runGitHubCopilotQuery(DEFAULT_TIMEOUT_MS),
+				render: formatGitHubCopilotCredits,
+				pendingLabel: "checking credits",
+				errorLabel: "credits error",
+			});
+			return;
+		}
+
 		if (!isOpenAICodexModel(selectedModel)) {
 			clearUsageStatusline(ctx);
 			return;
@@ -397,6 +454,7 @@ export default function registerCodexUsage(
 		cache = undefined;
 		tokenSwitchCache = undefined;
 		deepSeekCache = undefined;
+		githubCopilotCache = undefined;
 		activeStatuslineContext = undefined;
 		sessionActive = true;
 		void refreshCurrentUsageStatusline(ctx, false, ctx.model).catch(

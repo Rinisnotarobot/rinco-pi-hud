@@ -62,6 +62,7 @@ Tests live in `tests/`:
 - `model-usage-refresh.test.ts` — Model usage refresh integration.
 - `token-switch-usage.test.ts` — Token Switch balance formatting.
 - `deepseek-balance.test.ts` — DeepSeek balance parsing, formatting, and query safety.
+- `github-copilot-credits.test.ts` — GitHub Copilot AI-credits parsing, formatting, query safety, and statusline integration.
 - `footer-template-enhancements.test.ts` — Conditional joining, compact packing and alignment.
 - `footer-options.test.ts` — New layout persistence, direct commands and settings routes.
 - `footer-lifecycle.test.ts` — Root wiring, ownership/demand cleanup, clock teardown and inactive network gating.
@@ -110,7 +111,7 @@ The HUD extension is organized into functional modules under `extensions/hud/`:
 - **`segments/`** — State collectors: Git, runtime, MCP, skills, projects, etc.
 - **`session/`** — Pi event registration, lifecycle generations, and live-context throttling.
 - **`state/`** — Shared footer state, telemetry reducer, and project-refresh controller.
-- **`telemetry/`** — Usage formatting, provider balance probes, and Codex subscription client.
+- **`telemetry/`** — Usage formatting, provider balance/credit probes, and Codex subscription client.
 - **`ui/`** — Icons and terminal style utilities.
 
 `assets/readme/` holds the README visuals. Both boards are generated, not drawn: `source/capture-footer.mts`

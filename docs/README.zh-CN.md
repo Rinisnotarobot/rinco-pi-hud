@@ -58,7 +58,7 @@ pi install "$PWD"
 | `/hud footer hud\|hidden\|native` | HUD、仅第三方状态、恢复 Pi 原生脚注 |
 | `/hud layout\|segments\|extensions` | 直接打开对应设置页 |
 | `/codex-status` | 打印 Codex 订阅用量与限额窗口 |
-| `/usage-refresh` | 立即刷新脚注上的模型用量或余额 |
+| `/usage-refresh` | 立即刷新脚注上的模型用量、积分或余额 |
 
 ## 显示什么
 
@@ -67,7 +67,7 @@ pi install "$PWD"
 | **Project** | 目录、Git 分支、Commit 与 Tag、工作区状态、Git 操作状态（`MERGING`、`REBASING` 等）、差异指标、运行时、包版本、OS、用户 |
 | **Session** | 会话名称、Provider 与模型、Thinking 等级、轮次、会话时长、时间 |
 | **Activity** | 正在运行的 Tool、已完成 Tool 计数、Skill、MCP Server |
-| **Usage** | Context 窗口与进度条、输入/输出 Token、缓存读写量与命中率、费用、模型限额 |
+| **Usage** | Context 窗口与进度条、输入/输出 Token、缓存读写量与命中率、费用、模型限额与 GitHub Copilot AI 积分 |
 
 行用 `/hud row usage disable` 开关；行内每个状态段在同一界面里各有开关。使用旧版聚合开关 `tokens`、`toolActivity` 的配置会自动迁移。
 
@@ -77,6 +77,7 @@ Usage 行跟随当前模型的 Provider：
 
 - **openai-codex**：ChatGPT 订阅限额与重置额度，优先走 Pi 认证，失败时回落到 `codex app-server`。显示形如 `codex 60% 5h (14:30) 75% wk`，窗口跨天时重置时间变成 `14:30 12 Feb`。
 - **token-switch**：从 `TOKEN_SWITCH_API_KEY` 环境变量读取账单余额，显示形如 `token-switch $750.00`。
+- **github-copilot**：用 Pi 保存的 GitHub Copilot 登录凭据中的 GitHub 账号令牌查询 `https://api.github.com/copilot_internal/user`（企业版使用 `https://api.<企业域名>/copilot_internal/user`），显示本计费周期已用的 AI 积分：无限额度席位显示 `github 200.4k credits`，有额度账号显示已用/总额度（如 `github 401/1900 credits`）。缺少凭据或查询失败时显示 `credits error`。
 - **deepseek**：用 Pi 为 deepseek 供应商保存的凭据（`/login` 写入的，或 `DEEPSEEK_API_KEY`）查询 DeepSeek 余额接口，显示形如 `deepseek ¥110.00`；账户同时有 CNY 和 USD 时优先显示 CNY。
 
 这些查询超时 15 秒、缓存 5 分钟，`/usage-refresh` 可以立即刷新当前生效的那一个。
@@ -115,7 +116,7 @@ Usage 行跟随当前模型的 Provider：
 | [`extensions/hud/config/`](../extensions/hud/config/config.ts) | 配置模型、归一化、迁移与持久化 |
 | [`extensions/hud/footer/`](../extensions/hud/footer/index.ts) | 脚注渲染、语义分组、响应式布局与模板解析 |
 | [`extensions/hud/segments/`](../extensions/hud/segments/) | 状态采集器：Git、运行时、MCP、Skill、项目等 |
-| [`extensions/hud/telemetry/`](../extensions/hud/telemetry/format.ts) | 用量格式化、各家余额探测与 Codex 订阅客户端 |
+| [`extensions/hud/telemetry/`](../extensions/hud/telemetry/format.ts) | 用量格式化、各家余额/积分探测与 Codex 订阅客户端 |
 | [`extensions/hud/session/`](../extensions/hud/session/) | Pi 事件注册、会话生命周期与实时 Context 覆盖 |
 | [`extensions/hud/state/`](../extensions/hud/state/) | 聚合状态、Telemetry Reducer 与项目刷新 Controller |
 | [`extensions/hud/commands/`](../extensions/hud/commands/settings.ts) | `/hud` 设置界面与配置 Controller |

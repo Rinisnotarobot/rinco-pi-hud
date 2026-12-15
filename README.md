@@ -58,7 +58,7 @@ pi install "$PWD"
 | `/hud footer hud\|hidden\|native` | Four-group/template HUD, statuses only, or Pi’s native footer |
 | `/hud layout\|segments\|extensions` | Open a settings section directly |
 | `/codex-status` | Print Codex subscription usage and rate-limit windows |
-| `/usage-refresh` | Refresh the model usage or balance shown in the footer |
+| `/usage-refresh` | Refresh the model usage, credits, or balance shown in the footer |
 
 ## What it shows
 
@@ -67,7 +67,7 @@ pi install "$PWD"
 | **Project** | directory, git branch, commit and tag, working-tree status, operation state (`MERGING`, `REBASING`, …), diff metrics, runtime, package version, OS, user |
 | **Session** | session name, provider and model, thinking level, turn count, duration, clock |
 | **Activity** | running tools, completed tool counts, skills, MCP servers |
-| **Usage** | context window with a gauge, input and output tokens, cache read/write volume and hit rate, cost, model quota |
+| **Usage** | context window with a gauge, input and output tokens, cache read/write volume and hit rate, cost, model quota and GitHub Copilot AI credits |
 
 Rows are toggled with `/hud row usage disable`; the segments inside them have individual switches in the same UI. Existing configs that used the former aggregate `tokens` or `toolActivity` switches are migrated automatically.
 
@@ -78,6 +78,7 @@ The Usage row follows the active model's provider:
 - **openai-codex** — ChatGPT subscription rate limits and reset credits, queried through Pi auth with a `codex app-server` fallback. Reads as `codex 60% 5h (14:30) 75% wk`; the reset stamp becomes `14:30 12 Feb` when the window rolls into another day.
 - **token-switch** — billing balance from the `TOKEN_SWITCH_API_KEY` environment variable, as `token-switch $750.00`.
 - **deepseek** — account balance from the DeepSeek API using the credential Pi holds for the provider, either from `/login` or `DEEPSEEK_API_KEY`. Reads as `deepseek ¥110.00`, preferring CNY when the account reports several currencies.
+- **github-copilot** — GitHub Copilot AI credits used this billing cycle, queried from the GitHub account token stored with Pi's GitHub Copilot login. Unlimited seats read as `github 200.4k credits`; plans with an allowance read as `github 401/1900 credits`. A missing credential or failed query reads as `credits error`.
 
 These queries use a 15-second timeout and a 5-minute cache, and `/usage-refresh` refreshes the active one on demand.
 
@@ -115,7 +116,7 @@ Footer features are adapted from Zentui **0.32.0**, without installing its edito
 | [`extensions/hud/config/`](extensions/hud/config/config.ts) | Configuration model, normalization, migration, and persistence |
 | [`extensions/hud/footer/`](extensions/hud/footer/index.ts) | Footer rendering, semantic grouping, responsive layout, and template parsing |
 | [`extensions/hud/segments/`](extensions/hud/segments/) | State collectors: Git, runtime, MCP, skills, projects, etc. |
-| [`extensions/hud/telemetry/`](extensions/hud/telemetry/format.ts) | Usage formatting, provider balance probes, and the Codex subscription client |
+| [`extensions/hud/telemetry/`](extensions/hud/telemetry/format.ts) | Usage formatting, provider balance/credit probes, and the Codex subscription client |
 | [`extensions/hud/session/`](extensions/hud/session/) | Pi event registration, session lifecycle, and live context overlay |
 | [`extensions/hud/state/`](extensions/hud/state/) | Aggregated state, telemetry reducer, and project refresh controller |
 | [`extensions/hud/commands/`](extensions/hud/commands/settings.ts) | `/hud` settings UI and configuration controller |

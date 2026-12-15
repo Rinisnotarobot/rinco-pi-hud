@@ -221,12 +221,12 @@ export function buildTelemetryLabels(
 		.filter(Boolean)
 		.join(" ");
 
-	const codexStyle =
-		state.codexUsageStatus === "checking"
-			? config.colors.contextWarning
-			: state.codexUsageStatus === "usage error"
-				? config.colors.contextError
-				: config.colors.contextNormal;
+	const codexStatus = state.codexUsageStatus ?? "";
+	const codexStyle = codexStatus.startsWith("checking")
+		? config.colors.contextWarning
+		: codexStatus.endsWith("error")
+			? config.colors.contextError
+			: config.colors.contextNormal;
 	const codexUsageLabel = statusStyle(
 		codexStyle,
 		state.codexUsageStatus ? `◉ ${safeStatusText(state.codexUsageStatus, 256)}` : "",
