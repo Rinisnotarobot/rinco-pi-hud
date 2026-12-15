@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-15
+
 ### Added
 
 - Show GitHub Copilot AI credits in the Usage row for the `github-copilot` provider. The status line reads the GitHub account token Pi stores with the Copilot login, queries the Copilot internal user endpoint (or the configured GitHub Enterprise host), and formats unlimited seats as `github 200.4k credits` or limited plans as `github 401/1900 credits`. `/usage-refresh` refreshes the reading, and pending/error states for every quota probe now use the warning/error colors.
